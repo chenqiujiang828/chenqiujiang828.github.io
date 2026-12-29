@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>特斯拉连接设置</title></head>
+<body style="font-family:sans-serif;padding:20px;font-size:18px">
+<h2>特斯拉连接设置</h2>
+<p>把备忘录里的密钥粘到下面框里。密钥只在这台手机浏览器里用，不发给任何人。</p>
+<input id="secret" type="password" placeholder="粘贴密钥" style="width:100%;padding:12px;font-size:18px">
+<p><button id="reg" style="padding:14px 20px;font-size:18px">第一步：登记</button></p>
+<p><button id="auth" style="padding:14px 20px;font-size:18px">第二步：授权</button></p>
+<pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
+<script>
+const CID="b87003eb-95cc-47f1-956f-99486045d9c1";
+const out=document.getElementById('out');
+function log(s){out.textContent+=s+"\n";}
+document.getElementById('reg').onclick=async()=>{
+ const secret=document.getElementById('secret').value.trim();
+ if(!secret){log("先粘密钥");return;}
+ sessionStorage.setItem('ts',secret);
+ try{
+  log("正在拿登记令牌...");
+  let r=await fetch("https://auth.tesla.cn/oauth2/v3/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"client_credentials",client_id:CID,client_secret:secret,audience:"https://fleet-api.prd.cn.vn.cloud.tesla.cn"})});
+  let j=await r.json(); log("令牌结果 "+r.status+" "+JSON.stringify(j).slice(0,200));
+  if(!j.access_token)return;
+  log("正在登记域名...");
+  r=await fetch("https://fleet-api.prd.cn.vn.cloud.tesla.cn/api/1/partner_accounts",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+j.access_token},body:JSON.stringify({domain:"chenqiujiang828.github.io"})});
+  log("登记结果 "+r.status+" "+(await r.text()).slice(0,300));
+ }catch(e){log("出错 "+e);}
+};
+document.getElementById('auth').onclick=()=>{
+ const secret=document.getElementById('secret').value.trim();
+ if(secret)sessionStorage.setItem('ts',secret);
+ const u="https://auth.tesla.cn/oauth2/v3/authorize?response_type=code&client_id="+CID+"&redirect_uri="+encodeURIComponent("https://chenqiujiang828.github.io/callback/")+"&scope="+encodeURIComponent("openid offline_access vehicle_device_data vehicle_cmds")+"&state=jarvis";
+ location.href=u;
+};
+</script></body></html>
