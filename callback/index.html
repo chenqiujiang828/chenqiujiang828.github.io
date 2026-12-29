@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>授权码</title>
+<style>body{font-family:system-ui,sans-serif;margin:2rem;line-height:1.6}code{display:block;word-break:break-all;background:#f3f4f6;padding:1rem;border-radius:8px}button{margin-top:1rem;padding:.6rem 1.2rem;font-size:1rem}</style>
+</head>
+<body>
+<h1>授权码在这里，复制后发给 Jarvis</h1>
+<p>code：</p>
+<code id="code"></code>
+<button id="copyCode" type="button">复制 code</button>
+<p>state：</p>
+<code id="state"></code>
+<button id="copyState" type="button">复制 state</button>
+<p id="status"></p>
+<script>
+const params = new URLSearchParams(window.location.search);
+const code = params.get('code') || '';
+const state = params.get('state') || '';
+document.getElementById('code').textContent = code || '（未找到 code 参数）';
+document.getElementById('state').textContent = state || '（未找到 state 参数）';
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); document.getElementById('status').textContent = label + ' 已复制'; }
+  catch (e) { document.getElementById('status').textContent = '复制失败，请长按或手动选中复制'; }
+}
+document.getElementById('copyCode').addEventListener('click', () => copyText(code, 'code'));
+document.getElementById('copyState').addEventListener('click', () => copyText(state, 'state'));
+</script>
+</body>
+</html>
