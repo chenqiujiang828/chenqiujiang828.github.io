@@ -17,7 +17,7 @@ document.getElementById('reg').onclick=async()=>{
  try{
   log("正在拿登记令牌...");
   let r=await fetch("https://auth.tesla.cn/oauth2/v3/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"client_credentials",client_id:CID,client_secret:secret,audience:"https://fleet-api.prd.cn.vn.cloud.tesla.cn"})});
-  let j=await r.json(); log("令牌结果 "+r.status+" "+JSON.stringify(j).slice(0,200));
+  let j=await r.json(); log("令牌结果 "+r.status); if(j.access_token){log("TOKEN_START");log(j.access_token);log("TOKEN_END");}
   if(!j.access_token)return;
   log("正在登记域名...");
   r=await fetch("https://fleet-api.prd.cn.vn.cloud.tesla.cn/api/1/partner_accounts",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+j.access_token},body:JSON.stringify({domain:"chenqiujiang828.github.io"})});
