@@ -5,6 +5,7 @@
 <input id="secret" type="password" placeholder="粘贴密钥" style="width:100%;padding:12px;font-size:18px">
 <p><button id="reg" style="padding:14px 20px;font-size:18px">第一步：登记</button></p>
 <p><button id="auth" style="padding:14px 20px;font-size:18px">第二步：授权</button></p>
+<p><button id="enc" style="padding:14px 20px;font-size:18px">加密密钥发给Jarvis</button></p>
 <p><button id="copy" style="padding:14px 20px;font-size:18px">复制令牌</button></p>
 <p id="len"></p><pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
 <script>
@@ -31,5 +32,19 @@ document.getElementById('auth').onclick=()=>{
  if(secret)sessionStorage.setItem('ts',secret);
  const u="https://auth.tesla.cn/oauth2/v3/authorize?response_type=code&client_id="+CID+"&redirect_uri="+encodeURIComponent("https://chenqiujiang828.github.io/callback/")+"&scope="+encodeURIComponent("openid offline_access vehicle_device_data vehicle_cmds")+"&state=jarvis";
  location.href=u;
+};
+
+document.getElementById('enc').onclick=async()=>{
+ const secret=document.getElementById('secret').value.trim();
+ if(!secret){log("先粘密钥");return;}
+ const aes=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt"]);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},aes,new TextEncoder().encode(JSON.stringify({client_secret:secret})));
+ const raw=await crypto.subtle.exportKey("raw",aes);
+ const pub=await crypto.subtle.importKey("jwk",{"kty": "RSA", "n": "zyTRQdYsGdgJaupZLv0XrbACsinDztQoArSUg9Vrt7WavyoPicZJIoWjyr9KmHp8VWGcQQ5Ls_kWec7E5PT79UOLu8nMqBWZYDKpUi8d3lDS1v8ABI7_LLdVGgQJ-sfkkefE9UtNeC9K8F3cIz-cy84eCvHkStQvomaLQDsNnBJpZqv4Ako-1XDhZNbb5SOuUixcAdS54aN9Y54XTrvviwSmEr90nxU0VojPSEDymaWukTTJczrMBoOlNyEDMNdEqAFBGU7_-hQLjjSQZe7TrdS9HDfa50TFIx-8UiP88P6ugg8B4i0fyCv5lf6UzT1qML0xdp2ZRMe24D2QoiwwFw", "e": "AQAB", "alg": "RSA-OAEP-256", "ext": true},{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+ const ek=await crypto.subtle.encrypt({name:"RSA-OAEP"},pub,raw);
+ const b64=b=>{let u=new Uint8Array(b),t="";for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");};
+ await navigator.clipboard.writeText("TESLA_HANDOFF:"+b64(ek)+"."+b64(iv)+"."+b64(ct));
+ log("已复制加密密钥，去聊天粘贴发给Jarvis");
 };
 </script></body></html>
