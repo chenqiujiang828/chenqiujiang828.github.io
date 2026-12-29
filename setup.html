@@ -6,10 +6,10 @@
 <p><button id="reg" style="padding:14px 20px;font-size:18px">第一步：登记</button></p>
 <p><button id="auth" style="padding:14px 20px;font-size:18px">第二步：授权</button></p>
 <p><button id="copy" style="padding:14px 20px;font-size:18px">复制令牌</button></p>
-<pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
+<p id="len"></p><pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
 <script>
 const CID="b87003eb-95cc-47f1-956f-99486045d9c1";
-const out=document.getElementById('out');
+const out=document.getElementById('out');document.getElementById('secret').oninput=e=>{document.getElementById('len').textContent='密钥长度 '+e.target.value.trim().length+' 个字符';};
 function log(s){out.textContent+=s+"\n";}
 document.getElementById('reg').onclick=async()=>{
  const secret=document.getElementById('secret').value.trim();
